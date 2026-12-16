@@ -3,7 +3,7 @@ title: 'Copilot Configuration Basics'
 description: 'Learn how to configure GitHub Copilot at user, workspace, and repository levels to optimize your AI-assisted development experience.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-16
 estimatedReadingTime: '10 minutes'
 tags:
   - configuration
@@ -457,6 +457,8 @@ The model picker opens in a **full-screen view** with inline reasoning effort ad
 
 **Model family aliases**: Instead of typing a full model name, you can use short family aliases in the model setting: `opus`, `sonnet`, `haiku` (Anthropic), and `gpt`, `gemini` (Google/OpenAI). The CLI resolves the alias to the latest available model in that family. This is especially useful in scripts or configuration files where you want to track the best model in a family without hardcoding a version string. Current models include **Claude Opus 5** and **Claude Fable 5.1** (Anthropic), **Grok 4.5** and **Grok 4.6** (xAI, with `xhigh` reasoning effort support), **Gemini 3.7 Flash** (Google), and **GPT-6 Astra** (OpenAI). The model picker also periodically retires older models no longer worth recommending, so don't be surprised if a model you previously pinned disappears from the list — check [Compatibility and Migration Notes](#compatibility-and-migration-notes) if that happens.
 
+**Copilot Fusion**: Fusion is a multi-model routing mode you can select from the model picker alongside Auto. Where Auto routes each request to one model, Fusion runs a **first pass** on a fast model and then a **review pass** on a stronger model that can revise the first pass's output before it reaches you — useful for getting a quick draft with a final quality check, without picking models manually. Choose a tier — **Fusion**, **Fusion High**, or **Fusion Max** — to trade off latency against review depth. Press **Ctrl+T** to show or hide the first-pass reasoning in the timeline. Set a tier at startup with `--fusion-tier` or let the CLI pick automatically with `--auto-tier`; organizations can pin a default tier for their users. If access to a tier is denied (for example, by plan or policy), the CLI explains why it fell back to a different model and points you to `/model` to switch.
+
 **Model fallback lists**: Custom agents can set `model` to a list of several models instead of a single name. Copilot tries each one in order until it finds one available to your account — useful when your preferred model is temporarily rate-limited or not enrolled. Pair this with `model-policy: required` to keep the agent restricted to that list even if you try to switch models mid-session. See [Building Custom Agents](../building-custom-agents/) for the frontmatter syntax.
 
 **Plan mode model**: When using plan mode (which blocks file mutations and keeps changes in a planning phase), you can assign a *separate* model specifically for planning — different from your regular session model. This lets you use a fast, cost-effective model for plan drafting while keeping a more capable model on standby for the implementation phase:
@@ -681,7 +683,9 @@ Use `/diagnose` when a session is behaving unexpectedly — it inspects session 
 
 **Inline image rendering**: The CLI can display images inline in the terminal when your terminal supports it. If an MCP tool, agent, or attachment returns an image, it is rendered directly in the conversation timeline rather than shown as a file path or URL. This works in terminals with image protocol support (such as iTerm2, Kitty, Wezterm, and tmux with appropriate configuration).
 
-**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it.
+**Voice dictation**: Press **Ctrl+Space** to toggle voice dictation on or off, letting you speak a prompt instead of typing it — including to answer free-text questions Copilot asks mid-turn. Set the `voice.language` setting to tell dictation which language to expect instead of relying on automatic detection.
+
+**Computer Use**: Available on macOS, Windows, and Linux, Computer Use lets Copilot control a desktop environment directly — taking screenshots, moving the mouse, and typing — for tasks that need a full GUI rather than a browser or shell. On Linux, enabling it turns on the desktop's accessibility setting, starts apps on XWayland under Wayland, and (when run as root) starts Chromium browsers without their sandbox. It's a separate capability from the `browser-use` plugin (the built-in browser-automation plugin, previously named differently; existing preferences carry over), which drives a browser instead of the whole desktop.
 
 The `/ask` command lets you ask a quick question without affecting your conversation history. The current session context is preserved, so you can use it for one-off lookups without derailing an ongoing task. Responses are rendered as full markdown, including tables and formatted links:
 
