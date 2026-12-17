@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-17
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -327,7 +327,9 @@ See [Using the Copilot Coding Agent](../using-copilot-coding-agent/) for details
 
 GitHub Copilot CLI supports **Open Plugin Spec v1** plugin manifests, in addition to its own `plugin.json` format. This means plugins authored for other AI tools or platforms using the Open Plugin Spec standard can be installed and used in Copilot CLI without any modification.
 
-That standard has since matured: on August 6, 2026, [**Agent Plugins 1.0**](https://agent-plugins.org/) launched as the open, cross-tool specification for this portable packaging format, with VS Code adopting it alongside Copilot CLI. A plugin that follows the standard is just a directory containing a `plugin.json` manifest, skills under `skills/`, and MCP server configuration in `mcp.json` — no per-tool repackaging required. VS Code and Copilot CLI both read the portable parts of the package, and each also reads its own tool-specific components from a dedicated namespace (for example, `com.github.copilot/` for Copilot-specific agents, hooks, and canvas extensions). A client that doesn't recognize a given namespace simply ignores it, so one plugin package can stay portable while still bringing custom agents, slash commands, and hooks to every tool that supports the namespace.
+That standard has since matured: [**Agent Plugins**](https://agent-plugins.org/) is the open, cross-tool specification for this portable packaging format, with VS Code adopting it alongside Copilot CLI. A plugin that follows the standard is just a directory containing a `plugin.json` manifest, skills under `skills/`, and MCP server configuration in `mcp.json` — no per-tool repackaging required. VS Code and Copilot CLI both read the portable parts of the package, and each also reads its own tool-specific components from a dedicated namespace (for example, `com.github.copilot/` for Copilot-specific agents, hooks, and canvas extensions). A client that doesn't recognize a given namespace simply ignores it, so one plugin package can stay portable while still bringing custom agents, slash commands, and hooks to every tool that supports the namespace.
+
+Hooks and skills are now **portable** parts of the spec too — a plugin can declare `hooks/` and `skills/` at the top level (outside any tool-specific namespace) and have them picked up consistently across every Agent Plugins-compatible client, instead of being duplicated per namespace. Plugins can also declare **MCP profiles**: named subsets of a plugin's `mcp.json` servers that a user or team can opt into selectively, instead of always installing every bundled MCP server. Pair this with the `extensions/` composition field (listing other reusable extension directories) to assemble larger plugins out of smaller, independently maintained pieces.
 
 ### What This Means for You
 
@@ -361,6 +363,7 @@ This section collects behaviors that **changed or were renamed** in past release
 - **The `/plugins` command was removed.** Its functionality moved to dedicated commands: `/plugin` (plugin dashboard), `/mcp` (MCP servers), and `/skills` (skills), with `/subagents` for custom agents and `/instructions` for instructions. The plugins dashboard is now on by default for everyone; there is no supported way to opt back into the legacy `copilot plugins` command.
 - **`copilot plugins` lost its cross-kind flags.** The `--kind`, `--scope`, `--mcp`, and `--skill` flags were removed. `copilot plugins list` is now an alias of `copilot plugin list` and reports only plugins. Scripts using `copilot plugins install --skill [--scope project]` should switch to `copilot skill add [--project]`, and scripts reading `.plugins` from `copilot plugins list --json` should expect a flat array instead of the previous `{ plugins, errors }` object.
 - **The older top-level `marketplaces` setting was removed** in favor of `extraKnownMarketplaces` in `.github/copilot-settings.json` (or `config.json`).
+- **Requires v1.0.128 or later**: portable `hooks/` and `skills/` directories outside a tool-specific namespace, MCP profiles, and the `extensions/` composition field in `plugin.json`. Older CLI versions only read Copilot-specific components from the `com.github.copilot/` namespace and install every server in `mcp.json` with no profile filtering.
 - **Installing plugins directly from a GitHub repository URL, raw URL, or local file path is deprecated** and will be removed in a future release — use marketplace-based installation (`copilot plugin install name@marketplace`) instead.
 
 ## Common Questions
