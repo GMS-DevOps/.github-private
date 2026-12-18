@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-18
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -344,6 +344,16 @@ The CLI reads the manifest, discovers the bundled agents, skills, and MCP server
 The Agent Plugins standard also standardizes how MCP server configuration is bundled in plugins. A plugin can now include an `mcp.json` file at its root to declare MCP servers it requires — using the same format as `.mcp.json` or `.github/mcp.json` in your repository. When you install such a plugin, its MCP server configuration is automatically merged into your active server list.
 
 This is useful for plugins that bundle dedicated tooling (for example, a database plugin that ships its own MCP server) — users get both the agent/skill and the required MCP server in a single install step.
+
+### Portable Hooks, Skills, MCP Profiles, and Extensions
+
+**Agent Plugins 1.1** extends the standard with portable hooks and skills, plus MCP profiles and extensions, so more of a plugin's behavior travels with the package instead of being redefined per client:
+
+- **Portable hooks and skills** use the same `hooks.json` and `SKILL.md` format across every tool that implements the Agent Plugins spec, instead of needing Copilot-specific rewrites.
+- **MCP profiles** let a plugin declare multiple named sets of MCP servers in its `mcp.json` (for example, a "minimal" profile and a "full" profile), so you can choose how much tooling a plugin activates when you install it.
+- **MCP extensions** let a plugin's `mcp.json` reference additional MCP server definitions bundled elsewhere in the package, keeping large or reusable server configs out of the main manifest.
+
+Skills that use Copilot-specific frontmatter fields alongside the portable Agent Plugins fields still load correctly — the CLI warns about unrecognized fields instead of silently skipping the skill.
 
 ## Best Practices
 
