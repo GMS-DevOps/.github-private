@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-20
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -344,6 +344,15 @@ The CLI reads the manifest, discovers the bundled agents, skills, and MCP server
 The Agent Plugins standard also standardizes how MCP server configuration is bundled in plugins. A plugin can now include an `mcp.json` file at its root to declare MCP servers it requires — using the same format as `.mcp.json` or `.github/mcp.json` in your repository. When you install such a plugin, its MCP server configuration is automatically merged into your active server list.
 
 This is useful for plugins that bundle dedicated tooling (for example, a database plugin that ships its own MCP server) — users get both the agent/skill and the required MCP server in a single install step.
+
+### Agent Plugins 1.1: Portable Hooks, Skills, MCP Profiles, and Extensions
+
+Agent Plugins 1.1 extends the standard with **portable hooks and skills** that follow the same cross-tool model as portable MCP configuration: a plugin can declare hooks and skills at its root (outside the Copilot-specific `com.github.copilot/` namespace) so other tools that implement the spec can load them too, while Copilot CLI continues to read its own namespace for anything Copilot-specific.
+
+The standard also adds **MCP profiles and extensions**:
+
+- **MCP profiles** let a plugin define multiple named sets of MCP servers (for example, a `minimal` profile with one lightweight server and a `full` profile with the plugin's entire toolset), so users can opt into only the servers they need instead of installing everything a plugin bundles.
+- **Extensions** let a plugin declare supplementary MCP server configuration that's installed alongside the base plugin but can be toggled independently — useful for optional integrations (like a cloud provider's MCP server) that not every installer wants enabled by default.
 
 ## Best Practices
 
