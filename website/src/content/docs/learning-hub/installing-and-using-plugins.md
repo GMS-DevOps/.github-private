@@ -3,7 +3,7 @@ title: 'Installing and Using Plugins'
 description: 'Learn how to find, install, and manage plugins that extend GitHub Copilot CLI with reusable agents, skills, hooks, and integrations.'
 authors:
   - GitHub Copilot Learning Hub Team
-lastUpdated: 2026-09-22
+lastUpdated: 2026-12-21
 relatedArticles:
   - ./building-custom-agents.md
   - ./creating-effective-skills.md
@@ -344,6 +344,10 @@ The CLI reads the manifest, discovers the bundled agents, skills, and MCP server
 The Agent Plugins standard also standardizes how MCP server configuration is bundled in plugins. A plugin can now include an `mcp.json` file at its root to declare MCP servers it requires — using the same format as `.mcp.json` or `.github/mcp.json` in your repository. When you install such a plugin, its MCP server configuration is automatically merged into your active server list.
 
 This is useful for plugins that bundle dedicated tooling (for example, a database plugin that ships its own MCP server) — users get both the agent/skill and the required MCP server in a single install step.
+
+### Agent Plugins 1.1: Portable Hooks, Skills, and MCP Profiles
+
+Agent Plugins 1.1 extends the standard with **portable hooks and skills** that work the same way across every compliant tool, plus **MCP profiles and extensions** for grouping server configuration by use case (for example, a `dev` profile with a verbose debug server and a `prod` profile that omits it). Copilot CLI reads skills that use Copilot-specific frontmatter fields inside their namespaced block, and warns about any unrecognized fields instead of silently skipping the skill — so a plugin author's typo in a Copilot-only field surfaces as a warning rather than a missing skill.
 
 ## Best Practices
 
